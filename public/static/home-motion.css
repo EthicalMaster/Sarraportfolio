@@ -106,3 +106,6 @@
 /* Direct section links should land below the fixed header. */
 .home-story [id] {scroll-margin-top:110px;}
 @media(max-width:650px) {.home-story [id] {scroll-margin-top:85px;}}
+
+/* Status labels also fit once education or placements change. */
+.home-story .practice-facts strong.practice-fact-word {font-size:clamp(1.8rem,4vw,4rem);letter-spacing:-.04em;overflow-wrap:anywhere;white-space:normal;}

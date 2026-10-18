@@ -1,6 +1,6 @@
+import {currentProfile} from './data/managed-profile'
 import { navigationBootstrap } from './navigation-bootstrap'
 import { jsxRenderer, useRequestContext } from 'hono/jsx-renderer'
-import { site } from './data/site'
 
 declare module 'hono' {
   interface ContextRenderer {
@@ -12,13 +12,14 @@ declare module 'hono' {
 }
 
 export const renderer = jsxRenderer(({ children, title, description }) => {
+  const {site,profile}=currentProfile()
   const isAbout = useRequestContext().req.path.replace(/\/$/, '') === '/about'
   const isContact = useRequestContext().req.path.replace(/\/$/, '') === '/contact'
   const isWork = /^\/work(?:\/|$)/.test(useRequestContext().req.path)
   const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.role}`
   const desc =
     description ||
-    'Architecture, interiors and visual explorations by Sarra Saifee, a fifth-year undergraduate architecture student.'
+    profile.lead
   return (
     <html lang="en">
       <head>
@@ -109,6 +110,7 @@ function NavigationLinks({ mobile = false }: { mobile?: boolean }) {
 }
 
 function SiteNav() {
+  const {site}=currentProfile()
   return (
     <header class="nav" data-nav>
       <a class="nav__brand" href="/" aria-label={`${site.name}, home`}>
@@ -128,11 +130,12 @@ function SiteNav() {
 }
 
 function MobileNav() {
+  const {site}=currentProfile()
   return (
     <nav class="mnav" id="mobile-nav" data-mnav aria-label="Mobile" inert>
       <NavigationLinks mobile />
       <div class="mnav__meta">
-        <span>Fifth-year architecture student</span>
+        <span>{site.role}</span>
         <span>{site.email}</span>
       </div>
     </nav>
@@ -140,6 +143,7 @@ function MobileNav() {
 }
 
 function SiteFooter() {
+  const {site}=currentProfile()
   return (
     <footer class="foot">
       <div class="wrap">

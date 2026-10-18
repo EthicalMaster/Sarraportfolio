@@ -1,3 +1,4 @@
+import {loadProfile} from './data/managed-profile'
 import {analytics} from './analytics'
 import { portfolio, publicMedia, homepageSettings, homepageSelection } from './data/cloud-projects'
 import { studio } from './admin/routes'
@@ -22,6 +23,7 @@ app.route('/admin', studio)
 app.route('/_portfolio/event',analytics)
 
 app.get('/media/:id',publicMedia)
+app.use('*',async(c,next)=>{(c as any).set('managedProfile',await loadProfile(c));c.header('Cache-Control','no-cache');await next()})
 app.use(renderer)
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -30,6 +32,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
    HOME
    ========================================================================== */
 app.get('/', async (c) => {
+  const {site,profile,homeLead,facts,role}=(c as any).get('managedProfile')
   const { projects } = await portfolio(c)
   const home = await homepageSettings(c)
   const featured = homepageSelection(projects,home.selected_slugs)
@@ -65,7 +68,7 @@ app.get('/', async (c) => {
 
           {/* Technical strip — coordinate / index line across the top of the frame */}
           <div class="hero__strip" data-hero-fade aria-hidden="true">
-            <span>Architecture student · Year 05</span>
+            <span>{role}</span>
             <span>Portfolio — {site.year}</span>
           </div>
 
@@ -104,7 +107,7 @@ app.get('/', async (c) => {
           <h2 id="intro-title" class="intro-statement"><span data-type-line>Learning to see.</span><span data-type-line>Designing to</span><span data-type-line>connect.</span></h2>
           <div class="intro-bottom">
             <div class="intro-signature" aria-hidden="true"><span class="intro-cross">+</span><span>Space. Light. Everyday life.</span></div>
-            <div class="intro-copy"><p>I’m Sarra, a fifth-year architecture student exploring the relationships between space, light and everyday life.</p><p>This portfolio brings together architectural studies, interior explorations and an evolving approach to visual storytelling.</p><a class="text-link" href="/about">Meet Sarra <span aria-hidden="true">↗</span></a></div>
+            <div class="intro-copy"><p>{homeLead}</p><p>This portfolio brings together architectural studies, interior explorations and an evolving approach to visual storytelling.</p><a class="text-link" href="/about">Meet Sarra <span aria-hidden="true">↗</span></a></div>
           </div>
         </div>
       </section>
@@ -148,7 +151,7 @@ app.get('/', async (c) => {
 
       <section class="practice section" aria-labelledby="practice-title" data-motion-practice>
         <div class="wrap"><div class="practice-heading"><p class="marker"><span class="idx">04</span> Education meets practice</p><h2 class="editorial-title" id="practice-title">Still learning.<br />Already exploring.</h2></div>
-          <div class="practice-facts"><div data-practice-fact><strong>05</strong><span>Year of undergraduate study</span></div><div data-practice-fact><strong>08<small> months</small></strong><span>Architectural internship · completed</span></div><div data-practice-fact><strong>03<small> months</small></strong><span>Current internship · ongoing</span></div></div>
+          <div class="practice-facts">{facts.map((f:any)=><div data-practice-fact><strong class={/^\d/.test(f.value)?undefined:'practice-fact-word'}>{f.value.split(' ')[0]}{f.value.includes(' ')&&<small> {f.value.split(' ').slice(1).join(' ')}</small>}</strong><span>{f.label}</span></div>)}</div>
           <div class="practice-note"><p>Developing a design perspective through academic exploration and hands-on experience in architectural practice.</p><a class="text-link" href="/about">More about my journey <span aria-hidden="true">↗</span></a></div>
         </div>
       </section>
@@ -177,12 +180,12 @@ app.get('/work/:slug', async (c) => {
 /* ==========================================================================
    ABOUT
    ========================================================================== */
-app.get('/about', (c) => c.render(<AboutPage />, { title: 'About', description: profile.lead }))
+app.get('/about', (c) => c.render(<AboutPage />, { title: 'About', description: (c as any).get('managedProfile').profile.lead }))
 
 /* ==========================================================================
    CONTACT
    ========================================================================== */
-app.get('/contact', (c) => c.render(<ContactPage />, { title: 'Contact', description: 'Get in touch with Sarra Saifee, a fifth-year architecture undergraduate in Indore, about opportunities, collaborations and project enquiries.' }))
+app.get('/contact', (c) => c.render(<ContactPage />, { title: 'Contact', description: `Get in touch with Sarra Saifee, ${(c as any).get('managedProfile').role}, about opportunities, collaborations and project enquiries.` }))
 
 /* ==========================================================================
    404

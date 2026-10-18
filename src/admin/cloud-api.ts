@@ -1,3 +1,4 @@
+import {defaultProfile,validateProfile,presentProfile} from '../data/managed-profile'
 import {analyticsReport} from '../analytics'
 import {portfolio,homepageSettings,homepageSelection} from '../data/cloud-projects'
 import { Hono } from 'hono'
@@ -111,4 +112,21 @@ cloud.post('/homepage/hero',async c=>{
  if(!((video===null&&poster===null)||(typeof video==='string'&&uuid.test(video)&&typeof poster==='string'&&uuid.test(poster))))return c.json({error:'Invalid video selection'},400);
  const {error}=await client(c).rpc('studio_set_hero',{video,poster});
  return error?c.json({error:'Video could not be applied. Upload it again and retry.'},409):c.json({ok:true});
+});
+
+cloud.get('/profile',async c=>{
+ const {data,error}=await client(c).from('studio_profile').select('*').eq('id',true).single();
+ return error?c.json({error:'Could not load profile settings.'},503):c.json({document:data.document||defaultProfile,revision:data.revision});
+});
+cloud.post('/profile/preview',async c=>{
+ try{return c.json(presentProfile(validateProfile(await c.req.json())))}catch(e){return c.json({error:(e as Error).message},400)}
+});
+cloud.post('/profile',async c=>{
+ try{const body=await c.req.json();if(!Number.isSafeInteger(body.revision)||body.revision<0)return c.json({error:'Reload profile settings before publishing.'},400);
+ const document=validateProfile(body.document);
+ const {data,error}=await client(c).from('studio_profile').update({document,revision:body.revision+1}).eq('id',true).eq('revision',body.revision).select('revision').maybeSingle();
+ if(error)return c.json({error:'Could not publish. Your edits are still here; try again.'},503);
+ if(!data)return c.json({error:'Profile changed in another tab. Copy your edits, then reopen Profile & journey before publishing.'},409);
+ return c.json({revision:data.revision,document});
+ }catch(e){return c.json({error:(e as Error).message},400)}
 });

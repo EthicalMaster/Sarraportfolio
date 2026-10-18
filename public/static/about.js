@@ -43,7 +43,7 @@
   links.forEach(a=>{if(a.dataset.aboutLink===current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
   root.style.setProperty('--ap-progress',String(clamp(-bounds.top/Math.max(1,bounds.height-h))));
   let chapter=0;milestoneRects.forEach((r,i)=>{if(r.top<h*.62)chapter=i;});
-  if(chapter!==lastChapter){journeyNumber.textContent='0'+(chapter+1);journeyLabel.textContent=['Learning the foundations','Growing through practice','Expanding the perspective'][chapter];if(!reduced.matches&&journeyNumber.animate)journeyNumber.animate([{opacity:.25,transform:'translateY(16px)'},{opacity:1,transform:'translateY(0)'}],{duration:450,easing:'ease-out'});lastChapter=chapter;}
+  if(chapter!==lastChapter){journeyNumber.textContent=String(chapter+1).padStart(2,'0');journeyLabel.textContent=milestones[chapter]?.dataset?.journeyTitle||'A perspective, developing';if(!reduced.matches&&journeyNumber.animate)journeyNumber.animate([{opacity:.25,transform:'translateY(16px)'},{opacity:1,transform:'translateY(0)'}],{duration:450,easing:'ease-out'});lastChapter=chapter;}
   const progress=thoughtRects.reduce((total,r)=>total+clamp((h*.6-r.top)/Math.max(1,r.height)),0)/thoughts.length;
   const level=Math.min(2,Math.floor(progress*3));
   const label=['01 / Context','02 / Material','03 / Atmosphere'][level];

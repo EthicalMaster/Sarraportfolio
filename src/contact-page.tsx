@@ -1,4 +1,4 @@
-import { site } from './data/site'
+import {currentProfile} from './data/managed-profile'
 
 export const enquiries = [
   { id: 'opportunity', label: 'An opportunity', note: 'Internships & roles', title: 'A chance to learn. A place to contribute.', text: 'Share the role, the studio, and what you have in mind. I’d love to explore how I could contribute while continuing to grow.', subject: 'An opportunity for Sarra Saifee' },
@@ -7,9 +7,10 @@ export const enquiries = [
 ]
 
 export function ContactPage() {
+ const {site,profile,role}=currentProfile()
  return <article class="ct" data-contact-page data-email={site.email}>
   <section class="ct-opening wrap" aria-labelledby="contact-heading">
-   <div class="ct-topline"><p class="marker">Contact / An open invitation</p><span class="mono">Indore, India</span></div>
+   <div class="ct-topline"><p class="marker">Contact / An open invitation</p><span class="mono">{site.location}</span></div>
    <div class="ct-opening__grid">
     <div class="ct-opening__copy"><p class="ct-kicker">Every idea starts somewhere.</p><h1 id="contact-heading">Good spaces<br />begin with a<br /><span>conversation.</span></h1><p class="ct-lead">Have an opportunity, a project in mind, or a perspective to share? I’d love to hear from you.</p><a class="ct-intro-link text-link" href="#start-conversation">Let’s begin <span aria-hidden="true">↓</span></a></div>
     <figure class="ct-space" aria-label="An architectural drawing of an open doorway with light extending through it">
@@ -35,7 +36,7 @@ export function ContactPage() {
    <div class="ct-detail" id="enquiry-detail"><div class="ct-detail__copy" aria-live="polite" aria-atomic="true"><h3 data-enquiry-title>{enquiries[0].title}</h3><p data-enquiry-description>{enquiries[0].text}</p></div><a class="ct-write" data-write-email href={`mailto:${site.email}?subject=${encodeURIComponent(enquiries[0].subject)}`}><span>Write to Sarra<small>Opens your email app</small></span><span aria-hidden="true">↗</span></a></div>
    <div class="ct-address"><div><span class="mono">Or reach me directly</span><a data-contact-email href={`mailto:${site.email}`}>{site.email}</a></div><div class="ct-copy"><button type="button" data-copy-email hidden>Copy email <span aria-hidden="true">↗</span></button><p data-copy-status role="status"></p></div></div>
   </section>
-  <section class="ct-elsewhere wrap" aria-labelledby="elsewhere-title"><div><p class="marker">A little further</p><h2 id="elsewhere-title">Other ways<br />to connect.</h2><p>Based in {site.location}.<br />Fifth-year architecture undergraduate.</p></div><div class="ct-socials">{site.social.filter(s=>s.href).map(s=><a href={s.href} target="_blank" rel="noopener noreferrer"><span><span class="ct-socials__name">{s.label}</span><small>{s.label.startsWith('Instagram')?'Architectural posts & visual explorations':'Professional profile & experience'}</small></span><span class="ct-socials__arrow" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>)}</div></section>
+  <section class="ct-elsewhere wrap" aria-labelledby="elsewhere-title"><div><p class="marker">A little further</p><h2 id="elsewhere-title">Other ways<br />to connect.</h2><p>Based in {site.location}.<br />{role}.</p></div><div class="ct-socials">{site.social.filter(s=>s.href).map(s=><a href={s.href} target="_blank" rel="noopener noreferrer"><span><span class="ct-socials__name">{s.label}</span><small>{s.label.startsWith('Instagram')?'Architectural posts & visual explorations':'Professional profile & experience'}</small></span><span class="ct-socials__arrow" aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>)}</div></section>
   <div class="ct-signoff wrap" aria-hidden="true"><span>A first hello.</span><span>A new perspective.</span><span class="ct-signoff__mark">S / S</span></div>
  </article>
 }
